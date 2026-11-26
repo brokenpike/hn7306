@@ -30,6 +30,8 @@ let
   # `previous` at the one before the last upgrade. Root has little free space.
   root = "/scratch/visure";
   domain = "visurecloud.local";
+  # Visure X on Docker in a quickemu VM, managed in ~/Projects/VisureX.
+  dockerVmDomain = "visurex-docker.local";
   # 8443 is taken on tailscale0 by `tailscale serve` (Open WebUI).
   httpPort = 8082;
   httpsPort = 9443;
@@ -320,10 +322,22 @@ lib.mkMerge [
 
     environment.systemPackages = [ visure ];
 
-    networking.hosts."127.0.0.1" = lib.concatMap (t: [
-      "${t}.${domain}"
-      "mcp-${t}.${domain}"
-    ]) tenants;
+    # The same tenant names for this installation and for the Docker VM
+    # (~/Projects/VisureX, DOMAIN in vm.env), reached through its port
+    # forwards on 127.0.0.1.
+    networking.hosts."127.0.0.1" =
+      lib.concatMap
+        (
+          d:
+          lib.concatMap (t: [
+            "${t}.${d}"
+            "mcp-${t}.${d}"
+          ]) tenants
+        )
+        [
+          domain
+          dockerVmDomain
+        ];
 
     systemd.tmpfiles.rules = [ "d ${root} 0750 root root -" ];
   }
