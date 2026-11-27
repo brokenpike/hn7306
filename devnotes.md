@@ -1804,3 +1804,14 @@ named like the bundle's (`infra-test:latest`, `mongo:7.0`):
   not carry, so it was compiled locally. Both hosts' open-webui.nix now import
   nixpkgs with `rocmSupport = false`: torch is the cached CPU build, and Open
   WebUI only uses it for local embeddings; chat runs on llama-swap.
+
+## Visure tenant names of 3+ characters (2026-11-26)
+
+Since the November 2026 bundles (dev-test-32), Visure X refuses tenant names
+shorter than 3 characters, so the tenants are `tenant1`…`tenant6` instead of
+`t1`…`t6`. hosts/hn7306/visure.nix makes `/etc/hosts` names for both
+`visurecloud.local` (Podman, here) and `visurex-docker.local` (the Docker VM
+in ~/Projects/VisureX). The Podman installation still runs dev-test-22 with
+tenants made under the old rule, so `legacyTenants` keeps `t1`…`t6` for its
+domain only; remove it once that installation is upgraded and its tenants
+renamed.

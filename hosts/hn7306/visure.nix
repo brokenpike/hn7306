@@ -43,9 +43,20 @@ let
     9010
     3100
   ];
-  # No wildcard in /etc/hosts: one name per tenant.
+  # No wildcard in /etc/hosts: one name per tenant. Tenant names have at
+  # least 3 characters since the November 2026 bundles (dev-test-32).
   tenants = [
     "administration"
+    "tenant1"
+    "tenant2"
+    "tenant3"
+    "tenant4"
+    "tenant5"
+    "tenant6"
+  ];
+  # The Podman installation (dev-test-22) still has tenants made under the
+  # old rule. Remove these once it is upgraded and they are renamed.
+  legacyTenants = [
     "t1"
     "t2"
     "t3"
@@ -322,22 +333,19 @@ lib.mkMerge [
 
     environment.systemPackages = [ visure ];
 
-    # The same tenant names for this installation and for the Docker VM
-    # (~/Projects/VisureX, DOMAIN in vm.env), reached through its port
-    # forwards on 127.0.0.1.
+    # The tenant names for this installation (with the old short ones) and
+    # for the Docker VM (~/Projects/VisureX, DOMAIN in vm.env), reached
+    # through its port forwards on 127.0.0.1.
     networking.hosts."127.0.0.1" =
-      lib.concatMap
-        (
-          d:
+      let
+        names =
+          d: ts:
           lib.concatMap (t: [
             "${t}.${d}"
             "mcp-${t}.${d}"
-          ]) tenants
-        )
-        [
-          domain
-          dockerVmDomain
-        ];
+          ]) ts;
+      in
+      names domain (tenants ++ legacyTenants) ++ names dockerVmDomain tenants;
 
     systemd.tmpfiles.rules = [ "d ${root} 0750 root root -" ];
   }
