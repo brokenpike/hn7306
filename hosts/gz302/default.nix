@@ -54,6 +54,7 @@ in
     # Runs alone; switching to it unloads the pair (llama-swap.nix).
     extraModels = [
       "qwen3-coder-next"
+      "qwen3.6-35b-mtp"
       "qwen3.8-flash-next"
     ];
   };

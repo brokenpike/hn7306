@@ -89,6 +89,27 @@ in
           ];
         };
 
+        # On trial (2026-11-27): the same Qwen3.6 with its multi-token
+        # prediction layers kept, which llama.cpp uses to draft tokens ahead
+        # and check them in one pass; Unsloth reports 1.5-2x faster
+        # generation, output unchanged. Same flags and slots as qwen3.6-35b,
+        # so if it is faster it simply takes that entry's place. Runs alone
+        # until then (loading it unloads the pair). Its mmproj is the one
+        # already downloaded, the same vision projector.
+        "qwen3.6-35b-mtp" = {
+          cmd = server vulkan [
+            "--model ${models}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf"
+            "--mmproj ${models}/qwen3.6-35b-a3b/mmproj-F16.gguf"
+            "--ctx-size ${toString (config.local.llm.contextLength * slots)}"
+            "--parallel ${toString slots}"
+            "--spec-type draft-mtp"
+            "--spec-draft-n-max 2"
+            "--temp 1.0"
+            "--repeat-penalty 1.0"
+          ];
+          ttl = 1800;
+        };
+
         # On trial as OpenCode's model (2026-11-27): Qwen's agentic coder,
         # 80B with 3B active, the successor to qwen3-coder-30b. 46 GiB, so
         # it runs alone for now: loading it unloads the Qwen pair. If it
