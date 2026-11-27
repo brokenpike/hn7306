@@ -1832,6 +1832,10 @@ renamed.
   drafted token costs more than on a discrete GPU. Images still work with
   the plain build's mmproj-F16.gguf (the MTP repo's differs by 96 bytes).
 - It replaced the plain build in the `qwen3.6-35b` entry, so Hermes, Open
-  WebUI, the preload and the qwen group got it unchanged. On trial:
-  `--spec-draft-n-max 3` (llama.cpp's default). Not yet tried: the MTP
-  build on hn7306, and how much the gain shrinks when both slots are busy.
+  WebUI, the preload and the qwen group got it unchanged.
+- `--spec-draft-n-max 3` (llama.cpp's default) was slower than 2: eight
+  runs of the same prompt gave 46-53, on average 49 tokens/s. llama-server
+  logged a draft acceptance of 0.60-0.69 (mean accepted length about 3):
+  each rejected draft still costs a pass over the weights. 1 on trial.
+- Not yet tried: the MTP build on hn7306, and how much the gain shrinks
+  when both slots are busy.
