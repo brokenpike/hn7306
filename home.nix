@@ -186,6 +186,17 @@ in
     enable = true;
     settings = {
       shell = "${pkgs.fish}/bin/fish";
+      # Splits first, so new windows split; stack shows one window full size
+      # (ctrl+shift+l switches layout).
+      enabled_layouts = "splits,stack";
+    };
+    # ctrl+shift+down replaces kitty's scroll-one-line-down, which
+    # ctrl+shift+j still does. Move between splits with ctrl+shift+[ and ],
+    # resize with ctrl+shift+r.
+    keybindings = {
+      "ctrl+shift+down" = "launch --location=hsplit --cwd=current"; # top / bottom
+      "f6" = "launch --location=vsplit --cwd=current"; # side by side
+      "f7" = "layout_action rotate";
     };
   };
 
