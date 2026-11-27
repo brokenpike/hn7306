@@ -76,10 +76,9 @@ in
             "--ctx-size ${toString (config.local.llm.contextLength * slots)}"
             "--parallel ${toString slots}"
             "--spec-type draft-mtp"
-            # 2 (Unsloth's setting) gave 53 tokens/s, 3 (llama.cpp's
-            # default) 49 on average over eight runs, 60-69% of drafts
-            # accepted. 1 on trial.
-            "--spec-draft-n-max 1"
+            # Unsloth's setting, 53 tokens/s. 1 gave 49.5 and 3 (llama.cpp's
+            # default) 49 on average; see devnotes.md.
+            "--spec-draft-n-max 2"
             "--temp 1.0"
             "--repeat-penalty 1.0"
           ];

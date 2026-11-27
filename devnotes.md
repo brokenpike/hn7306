@@ -1836,6 +1836,10 @@ renamed.
 - `--spec-draft-n-max 3` (llama.cpp's default) was slower than 2: eight
   runs of the same prompt gave 46-53, on average 49 tokens/s. llama-server
   logged a draft acceptance of 0.60-0.69 (mean accepted length about 3):
-  each rejected draft still costs a pass over the weights. 1 on trial.
+  each rejected draft still costs a pass over the weights.
+- `--spec-draft-n-max 1`: 49-50, on average 49.5 tokens/s over four runs,
+  so no better than 3. Back to 2. The 53 for 2 was a single run, and one
+  run with 3 also reached 53, so the three settings may be within noise;
+  the plain build's 43 is clearly slower than all of them.
 - Not yet tried: the MTP build on hn7306, and how much the gain shrinks
   when both slots are busy.
