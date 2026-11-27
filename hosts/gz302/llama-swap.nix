@@ -1,8 +1,9 @@
 # llama.cpp behind llama-swap on gz302, the home LLM server: one
 # OpenAI-compatible endpoint on port 8080 for Hermes, OpenCode and Open WebUI
 # (local.llm.baseURL), shared on the tailnet with tailscale serve. The same
-# Qwen pair and files as hosts/hn7306/llama-swap.nix; see there and
-# devnotes.md for the benchmarks behind the choices.
+# Qwen pair as hosts/hn7306/llama-swap.nix, except that Qwen3.6 is the MTP
+# build here (2026-11-27); see there and devnotes.md for the benchmarks
+# behind the choices.
 {
   config,
   lib,
@@ -63,12 +64,20 @@ in
       ];
 
       models = {
+        # The MTP build: the same model with its multi-token prediction
+        # layers, which llama.cpp uses to draft tokens ahead and check them
+        # in one pass, so the output is unchanged. 53 instead of 43 tokens/s
+        # on gz302 (2026-11-27); images still work. The vision projector is
+        # the one from the plain build, which still sits next to it.
         "qwen3.6-35b" = {
           cmd = server vulkan [
-            "--model ${models}/qwen3.6-35b-a3b/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf"
+            "--model ${models}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf"
             "--mmproj ${models}/qwen3.6-35b-a3b/mmproj-F16.gguf"
             "--ctx-size ${toString (config.local.llm.contextLength * slots)}"
             "--parallel ${toString slots}"
+            "--spec-type draft-mtp"
+            # 2 (Unsloth's setting) gave 53 tokens/s; 3 on trial.
+            "--spec-draft-n-max 3"
             "--temp 1.0"
             "--repeat-penalty 1.0"
           ];
@@ -87,27 +96,6 @@ in
             "--top-p 0.8"
             "--repeat-penalty 1.05"
           ];
-        };
-
-        # On trial (2026-11-27): the same Qwen3.6 with its multi-token
-        # prediction layers kept, which llama.cpp uses to draft tokens ahead
-        # and check them in one pass; Unsloth reports 1.5-2x faster
-        # generation, output unchanged. Same flags and slots as qwen3.6-35b,
-        # so if it is faster it simply takes that entry's place. Runs alone
-        # until then (loading it unloads the pair). Its mmproj is the one
-        # already downloaded, the same vision projector.
-        "qwen3.6-35b-mtp" = {
-          cmd = server vulkan [
-            "--model ${models}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf"
-            "--mmproj ${models}/qwen3.6-35b-a3b/mmproj-F16.gguf"
-            "--ctx-size ${toString (config.local.llm.contextLength * slots)}"
-            "--parallel ${toString slots}"
-            "--spec-type draft-mtp"
-            "--spec-draft-n-max 2"
-            "--temp 1.0"
-            "--repeat-penalty 1.0"
-          ];
-          ttl = 1800;
         };
 
         # On trial as OpenCode's model (2026-11-27): Qwen's agentic coder,

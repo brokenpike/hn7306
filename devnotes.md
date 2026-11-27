@@ -1815,3 +1815,23 @@ in ~/Projects/VisureX). The Podman installation still runs dev-test-22 with
 tenants made under the old rule, so `legacyTenants` keeps `t1`…`t6` for its
 domain only; remove it once that installation is upgraded and its tenants
 renamed.
+
+## Qwen3.6 MTP on gz302 (2026-11-27)
+
+- No newer Qwen of this size exists: the Qwen3.8 line is 27B dense, the
+  179B Flash-Next and 2.4T. Qwen3.8-27B is dense, so roughly 3-5x slower
+  on Strix Halo than the 3B-active Qwen3.6. Qwen-AgentWorld-35B-A3B is a
+  world model for simulating agent environments, not a general assistant.
+- The MTP build (unsloth/Qwen3.6-35B-A3B-MTP-GGUF, UD-Q8_K_XL, 36.4 GiB)
+  keeps the model's multi-token prediction layers. llama.cpp 1.0 drafts
+  with them (`--spec-type draft-mtp --spec-draft-n-max 2`, Unsloth's
+  setting) and checks the drafts in one pass, so the output is unchanged.
+- Measured on gz302, same prompt, second run: 53 tokens/s against 43 for
+  the plain build (+23%), below Unsloth's "1.5-2x": the drafts are
+  checked against the full model, and on bandwidth-bound Strix Halo each
+  drafted token costs more than on a discrete GPU. Images still work with
+  the plain build's mmproj-F16.gguf (the MTP repo's differs by 96 bytes).
+- It replaced the plain build in the `qwen3.6-35b` entry, so Hermes, Open
+  WebUI, the preload and the qwen group got it unchanged. On trial:
+  `--spec-draft-n-max 3` (llama.cpp's default). Not yet tried: the MTP
+  build on hn7306, and how much the gain shrinks when both slots are busy.
