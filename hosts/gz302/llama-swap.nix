@@ -89,6 +89,24 @@ in
           ];
         };
 
+        # On trial as OpenCode's model (2026-11-27): Qwen's agentic coder,
+        # 80B with 3B active, the successor to qwen3-coder-30b. 46 GiB, so
+        # it runs alone for now: loading it unloads the Qwen pair. If it
+        # wins, it replaces qwen3-coder-30b in the group below (about
+        # 93 GiB together). Sampling is the model card's recommendation.
+        "qwen3-coder-next" = {
+          cmd = server vulkan [
+            "--model ${models}/qwen3-coder-next/Qwen3-Coder-Next-UD-Q4_K_XL.gguf"
+            "--ctx-size ${toString config.local.llm.contextLength}"
+            "--parallel 1"
+            "--temp 1.0"
+            "--top-p 0.95"
+            "--top-k 40"
+            "--repeat-penalty 1.0"
+          ];
+          ttl = 1800;
+        };
+
         # The strongest open model that fits (2026-10-27): 179B, 6B active.
         # 87 GiB of weights, so it runs alone: loading it unloads the Qwen pair,
         # and the next Hermes or OpenCode request swaps the pair back. Not

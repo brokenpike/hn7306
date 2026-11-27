@@ -71,6 +71,7 @@
     opencode.remotes.gz302 = {
       baseURL = "https://gz302.heron-pickerel.ts.net/v1";
       models = [
+        "qwen3-coder-next"
         "qwen3.8-flash-next"
         "qwen3.6-35b"
         "qwen3-coder-30b"

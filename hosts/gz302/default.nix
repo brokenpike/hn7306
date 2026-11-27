@@ -52,7 +52,10 @@ in
     model = "qwen3.6-35b";
     opencode.model = "qwen3-coder-30b";
     # Runs alone; switching to it unloads the pair (llama-swap.nix).
-    extraModels = [ "qwen3.8-flash-next" ];
+    extraModels = [
+      "qwen3-coder-next"
+      "qwen3.8-flash-next"
+    ];
   };
 
   # A tablet: the accelerometer lets GNOME rotate the screen.
