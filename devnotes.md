@@ -1843,3 +1843,55 @@ renamed.
   the plain build's 43 is clearly slower than all of them.
 - Not yet tried: the MTP build on hn7306, and how much the gain shrinks
   when both slots are busy.
+
+## gz302 new SSD; Windows To Go on a USB drive (2026-11-29)
+
+Windows stays available, but on a 256 GB SSD in a USB enclosure, not on
+gz302's internal SSD: Armoury Crate is the only known fix for the 15 W cap
+(see 2026-10-22), and BIOS updates come from Windows or EZ Flash. The
+operating mode lives in the embedded controller, so the SSD swap alone
+should not reset it; a BIOS update or EC reset might. Keeping Windows off
+the internal disk means it never touches NixOS's EFI partition or boot
+order.
+
+**The Windows drive:** Rufus, Windows 11 ISO, Image option **Windows To
+Go** (Windows setup refuses USB targets; the option only appears with
+"List USB Hard Drives" on, Alt+F), GPT, UEFI (non CSM), with BitLocker
+auto-encryption off and a local account. Boot it with **Esc** at the ASUS
+logo (the GZ302EA boot menu; F2 is setup), from a port on gz302 itself,
+not the dock. First boot takes 10-30 minutes with restarts and a black
+screen while graphics drivers install. In Windows: Armoury Crate on
+Turbo, its switch-to-Silent battery rules off, Fast Startup off, hardware
+clock in UTC (`reg add
+"HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v
+RealTimeIsUniversal /t REG_DWORD /d 1 /f`).
+
+**Done (2026-11-29):** the Windows To Go drive boots and runs on gz302;
+Armoury Crate is on Turbo, and GPU memory there is now 512 MB (was 4 GiB,
+see 2026-10-27; it is the same firmware carve-out as the BIOS setting, and
+Linux uses GTT up to the cap in strix-halo.nix, so the carve-out only costs
+RAM). Back in NixOS on the old SSD, the charger no longer throttles: no
+15 W cap. If the cap comes back, the fix from 2026-10-22 now means booting
+this drive (Esc) instead of an internal Windows.
+
+**Before pulling the old SSD,** back up from NixOS:
+- `/var/lib/hermes` (as root, keep ownership)
+- `/var/lib/private/open-webui` (DynamicUser; `/var/lib/open-webui` is a
+  symlink). Without it Open WebUI is back in onboarding and the first
+  visitor becomes admin.
+- `/srv/models` (or copy again from hn7306 `/scratch/models`)
+- `/etc/ssh/ssh_host_*`, `~/.ssh/id_*` (its public key is in
+  `authorizedKeys` in configuration.nix), whatever else is in `/home/scott`
+- `/var/lib/tailscale`, or delete the old node in the admin console before
+  logging in again; otherwise the new one is `gz302-1` and the
+  `gz302.heron-pickerel.ts.net` URLs (OpenCode remote, Open WebUI) break.
+
+**NixOS on the new SSD, whole disk:** 1 GiB EFI (the old 446 MB one is why
+`configurationLimit` is 5), btrfs for the rest with the same subvolumes
+(@ @home @nix @log @swap), `nixos-generate-config --root /mnt`, the new
+hardware-configuration.nix into hosts/gz302/ and committed, then
+`nixos-install --flake <repo>#gz302`. Keep `stateVersion` 26.05, since the
+state is restored. Afterwards `chown -R hermes:hermes /var/lib/hermes`
+(IDs can differ), and check GTT and `eval time` with a model loaded
+(AGENTS.md), and that socket power goes above 15 W during a request
+(`amdgpu_top --gpu_metrics`).
