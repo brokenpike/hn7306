@@ -1881,24 +1881,37 @@ RAM). Back in NixOS on the old SSD, the charger no longer throttles: no
 15 W cap. If the cap comes back, the fix from 2026-10-22 now means booting
 this drive (Esc) instead of an internal Windows.
 
-**Before pulling the old SSD,** back up from NixOS:
-- `/var/lib/hermes` (as root, keep ownership)
-- `/var/lib/private/open-webui` (DynamicUser; `/var/lib/open-webui` is a
-  symlink). Without it Open WebUI is back in onboarding and the first
-  visitor becomes admin.
-- `/srv/models` (or copy again from hn7306 `/scratch/models`)
-- `/etc/ssh/ssh_host_*`, `~/.ssh/id_*` (its public key is in
-  `authorizedKeys` in configuration.nix), whatever else is in `/home/scott`
-- `/var/lib/tailscale`, or delete the old node in the admin console before
-  logging in again; otherwise the new one is `gz302-1` and the
-  `gz302.heron-pickerel.ts.net` URLs (OpenCode remote, Open WebUI) break.
+**Moved to the new SSD (2026-11-29), without reinstalling.** WD_BLACK
+SN770M 2 TB (M.2 2230), first in a ROG Strix Arion USB enclosure (10
+Gbit/s; the kernel ignores UAS for its bridge `0b05:1932` and uses
+usb-storage, still ~950 MB/s read, ~915 MB/s write with `dd`). A fresh
+install would have meant restoring Open WebUI, the SSH keys and the
+Tailscale identity by hand; `btrfs replace` moves the whole filesystem
+while running and keeps its UUID, so all of that came along unchanged.
 
-**NixOS on the new SSD, whole disk:** 1 GiB EFI (the old 446 MB one is why
-`configurationLimit` is 5), btrfs for the rest with the same subvolumes
-(@ @home @nix @log @swap), `nixos-generate-config --root /mnt`, the new
-hardware-configuration.nix into hosts/gz302/ and committed, then
-`nixos-install --flake <repo>#gz302`. Keep `stateVersion` 26.05, since the
-state is restored. Afterwards `chown -R hermes:hermes /var/lib/hermes`
-(IDs can differ), and check GTT and `eval time` with a model loaded
-(AGENTS.md), and that socket power goes above 15 W during a request
-(`amdgpu_top --gpu_metrics`).
+1. Safety copy of the small state to hn7306 (`/scratch/backup` is
+   root's, so `/scratch/gz302-backup/gz302-state.tgz`): `etc/ssh`,
+   `var/lib/tailscale`, `var/lib/private/open-webui`, `home/scott/.ssh`.
+2. New disk: `parted` GPT, 1 GiB ESP (FAT32, label BOOT), btrfs partition
+   to the end. No free space left at the start: btrfs can only grow to the
+   right, and a future internal Windows would get space by shrinking btrfs
+   from the end.
+3. `btrfs replace start /dev/nvme0n1p7 /dev/sda2 /` (7 minutes for 288
+   GiB; `replace status` right after `start` printed "Never started", the
+   kernel log showed it running), then `btrfs filesystem resize 1:max /`.
+4. New ESP on `/boot`. Copying the old ESP failed (a service's private
+   mount namespace still held it read-write, so a read-only mount was
+   refused) and was not needed: `nixos-rebuild boot --install-bootloader`
+   writes systemd-boot, the kernels and all five entries (79 MB of 1 GB)
+   plus the EFI/BOOT fallback. Only the ESP UUID changed in
+   hardware-configuration.nix (`nixos-generate-config` needs root for the
+   btrfs subvolumes; everything else it would generate is unchanged).
+5. Powered off, swapped the drives, booted. Checked: same Tailscale node
+   (`gz302`, 100.98.173.119), same SSH host key, Open WebUI, llama-swap
+   and Hermes active, both models preloaded, 56 / 73 tokens/s, 70 W under
+   load (no 15 W cap).
+
+The old 1 TB KIOXIA now holds only the old Windows. btrfs replace scratches
+the source superblock, so its Linux partition should no longer carry the
+live filesystem's UUID; not verified. Before using it over USB, check with
+`sudo wipefs /dev/sdX7` that it shows no btrfs signature (or wipe it).
