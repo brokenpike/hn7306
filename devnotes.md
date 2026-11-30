@@ -1838,11 +1838,18 @@ renamed.
   logged a draft acceptance of 0.60-0.69 (mean accepted length about 3):
   each rejected draft still costs a pass over the weights.
 - `--spec-draft-n-max 1`: 49-50, on average 49.5 tokens/s over four runs,
-  so no better than 3. Back to 2. The 53 for 2 was a single run, and one
-  run with 3 also reached 53, so the three settings may be within noise;
-  the plain build's 43 is clearly slower than all of them.
-- Not yet tried: the MTP build on hn7306, and how much the gain shrinks
-  when both slots are busy.
+  so no better than 3. Back to 2, measured again: 49, 52, 51, 53, so 51.5
+  on average over five runs with the first. 2 stays: the fastest, though
+  only by about 4% over 1 and 3. MTP itself is the gain, about 20% over
+  the plain build's 43.
+- hn7306 got the same build and flags the same day; its file goes in
+  /scratch/models/qwen3.6-35b-a3b-mtp. /scratch was 98% full (21 GB free),
+  so two unused GGUFs made room: the Qwen3.6 UD-Q4_K_XL of 2026-10-06 and
+  the Qwen3-Coder-30B Q8_0 that lost to Q4 on 2026-10-09. Measured on
+  hn7306, same prompt, four runs: 59.6, 53.9, 58.1, 54.3, on average
+  56.5 tokens/s, 69-80% of drafts accepted; faster than gz302 (51.5),
+  which as a tablet likely runs at a lower power limit.
+- Not yet tried: how much the gain shrinks when both slots are busy.
 
 ## gz302 new SSD; Windows To Go on a USB drive (2026-11-29)
 

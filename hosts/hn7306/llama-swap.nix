@@ -86,12 +86,20 @@ in
       logToStdout = "both";
 
       models = {
+        # The MTP build, as on gz302: the same model with its multi-token
+        # prediction layers, which llama.cpp uses to draft tokens ahead and
+        # check them in one pass, so the output is unchanged. On gz302 it
+        # generated 51.5 instead of 43 tokens/s with 2 drafts, the fastest
+        # of 1-3 (devnotes.md, 2026-11-27). The vision projector is the one
+        # from the plain build.
         "qwen3.6-35b" = {
           cmd = server vulkan [
-            "--model ${models}/qwen3.6-35b-a3b/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf"
+            "--model ${models}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf"
             "--mmproj ${models}/qwen3.6-35b-a3b/mmproj-F16.gguf"
             "--ctx-size ${toString (config.local.llm.contextLength * slots)}"
             "--parallel ${toString slots}"
+            "--spec-type draft-mtp"
+            "--spec-draft-n-max 2"
             # Same sampling as Ollama's qwen3.6:35b, so benchmarks compare like
             # with like.
             "--temp 1.0"
