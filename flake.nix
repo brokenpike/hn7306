@@ -9,13 +9,8 @@
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     nixos-hardware = {
-      # Pinned to an unmerged pull request (NixOS/nixos-hardware#2005) that
-      # makes the ProArt PX13 profile build on Linux 7.2, where its kernel
-      # patches no longer apply. When it is merged, switch back to
-      # "github:NixOS/nixos-hardware" and run `nix flake update nixos-hardware`.
-      url = "github:toastal/nixos-hardware/9f6e7c04bd8624daacebd76a21c0e0137ecbc6af";
+      url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
-      #inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     # Tier 2 upstream: commits to main can break it, so update it on purpose
     # (nix flake update hermes-agent). Deliberately does not follow our nixpkgs.
