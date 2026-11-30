@@ -14,9 +14,6 @@
     ];
   };
 
-  # Lives in the system config because home-manager uses useGlobalPkgs.
-  nixpkgs.config.rocmSupport = true;
-
   hardware = {
     enableRedistributableFirmware = true;
     amdgpu.opencl.enable = true;

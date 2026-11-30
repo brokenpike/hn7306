@@ -1915,3 +1915,20 @@ The old 1 TB KIOXIA now holds only the old Windows. btrfs replace scratches
 the source superblock, so its Linux partition should no longer carry the
 live filesystem's UUID; not verified. Before using it over USB, check with
 `sudo wipefs /dev/sdX7` that it shows no btrfs signature (or wipe it).
+
+## Global rocmSupport removed (2026-11-30)
+
+`nixpkgs.config.rocmSupport = true` came in with the first Ollama setup
+(f01d711, May 2026). Nothing used it any more: Ollama names
+`pkgs.ollama-rocm`, rocm-smi is installed by name, OpenCL has its own option,
+and llama-swap, whisper and Open WebUI all turned it off again (Vulkan was
+faster; Open WebUI's ROCm torch was not cached and failed to build). What it
+still did: onnxruntime was built with MIGraphX, so Firefox (its local AI
+features run on the CPU) and OBS background removal pulled in about 7 GiB
+of ROCm (MIOpen, hipBLASLt, rocBLAS, kernel databases for gfx906/gfx1030),
+downloaded again on every update that rebuilt onnxruntime: a third of the
+20 GiB in the 2026-11-29 update. Removed from both strix-halo.nix files,
+along with the `rocmSupport = false` overrides and Open WebUI's separate
+nixpkgs import. Open WebUI, llama.cpp and Ollama keep identical store paths.
+btop is overridden with `rocmSupport = true`: its AMD GPU panel needs
+rocm-smi linked in.

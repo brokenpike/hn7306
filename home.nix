@@ -29,11 +29,9 @@ let
     });
   }) llm.opencode.remotes;
 
-  # Speech recognition on the GPU. rocmSupport is on globally (strix-halo.nix
-  # on hn7306), so pick Vulkan explicitly, as llama-swap.nix does; this build
-  # comes from the binary cache. Models: /scratch/models/whisper on hn7306.
+  # Speech recognition on the GPU through Vulkan, as llama-swap.nix does; this
+  # build comes from the binary cache. Models: /scratch/models/whisper on hn7306.
   whisperVulkan = pkgs.whisper-cpp.override {
-    rocmSupport = false;
     vulkanSupport = true;
   };
 
@@ -58,7 +56,8 @@ in
   # Tip: in helix, select the list and pipe it through `sort` to alphabetize
   home.packages = with pkgs; [
     alacritty
-    btop
+    # Links rocm-smi for btop's AMD GPU panel; rocmSupport is not on globally.
+    (btop.override { rocmSupport = true; })
     brave
     claude-code
     cowsay

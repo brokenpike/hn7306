@@ -1,29 +1,13 @@
 # Open WebUI: a chat page in front of llama-swap. Listens on localhost only;
 # tailscale serve publishes it as https://gz302.heron-pickerel.ts.net:8443.
 # Unlike hn7306's, no tailnet guests are allowed to reach it yet.
-{
-  config,
-  inputs,
-  pkgs,
-  ...
-}:
+{ config, ... }:
 
 let
   llm = config.local.llm;
 in
 {
   services.open-webui = {
-    # Without ROCm: its torch (local embeddings only, the chat runs on
-    # llama-swap) is then the CPU build from the binary cache. With the global
-    # rocmSupport (strix-halo.nix) it builds torch and aotriton locally, and
-    # aotriton 0.12b failed to compile against triton 3.9 (2026-11-16).
-    package =
-      (import inputs.nixpkgs {
-        inherit (pkgs.stdenv.hostPlatform) system;
-        config = config.nixpkgs.config // {
-          rocmSupport = false;
-        };
-      }).open-webui;
     enable = true;
     host = "127.0.0.1";
     # 8080 is llama-swap.

@@ -12,10 +12,8 @@
 }:
 
 let
-  # Vulkan beat ROCm on hn7306. rocmSupport is on globally (strix-halo.nix),
-  # so turn it off here or the build gets both backends.
+  # Vulkan beat ROCm on hn7306.
   vulkan = pkgs.llama-cpp.override {
-    rocmSupport = false;
     vulkanSupport = true;
   };
 

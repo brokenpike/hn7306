@@ -9,11 +9,8 @@
 }:
 
 let
-  # Vulkan (RADV) first; benchmark against ROCm (pkgs.llama-cpp-rocm) before
-  # settling. rocmSupport is on globally (strix-halo.nix), so turn it off here
-  # or the build gets both backends.
+  # Vulkan (RADV), which beat ROCm (pkgs.llama-cpp-rocm) in llama-bench.
   vulkan = pkgs.llama-cpp.override {
-    rocmSupport = false;
     vulkanSupport = true;
   };
 
