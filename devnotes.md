@@ -1932,3 +1932,33 @@ along with the `rocmSupport = false` overrides and Open WebUI's separate
 nixpkgs import. Open WebUI, llama.cpp and Ollama keep identical store paths.
 btop is overridden with `rocmSupport = true`: its AMD GPU panel needs
 rocm-smi linked in.
+
+## gz302 drops off Tailscale: dock Ethernet through the ASUS repeater (2026-12-01, open)
+
+Tabled until someone is at home. gz302 has two links on 192.168.50.0/24:
+the Dell dock's RTL8153 (`enp198s0f4u1u4`, .40), cabled into an ASUS mesh
+repeater, and Wi-Fi "capybara" (`wlp194s0`, .225). Wi-Fi failed at boot on
+2026-11-29; the 2026-11-30 13:58 switch restarted NetworkManager, which
+connected it next to Ethernet. From 16:36 tailscaled's control connection
+was reset 55-87 times an hour (none in the 21 hours before), netcheck
+reported "UDP: false" and no IPv4, and gz302 showed as offline.
+
+On the Ethernet path the repeater at times answers ARP for the gateway
+192.168.50.1 with its own MAC (f0:2f:74:bd:36:70; the real router is
+b0:82:e2:24:61:60) and then forwards nothing to the internet; LAN traffic
+still works. It recovered once by itself and failed again within the hour.
+Two links on one subnet behind a MAC-translating repeater may provoke it
+(Linux answers ARP for any of its addresses on any interface); not proven.
+No package in the update broke the network.
+
+- Reach it: `ssh -J nixoshpe 192.168.50.40` (Tailscale SSH to nixoshpe).
+- Stopgap, internet over Wi-Fi until the dock reconnects or a reboot:
+  `nmcli device modify enp198s0f4u1u4 ipv4.route-metric 900 ipv6.route-metric 900`
+- Do not disconnect Wi-Fi remotely: on 2026-12-01 that cut gz302 off until
+  the smart plug (powers the dock) was toggled.
+- Fix on site: cable the dock into the main router or a switch (Ethernet
+  only, preferred), or Wi-Fi only with `networking.networkmanager.unmanaged`;
+  check the repeater's mode (AiMesh node / AP, not router).
+- Separately: Mains udev events fire every 4-5 minutes on gz302 (the dock's
+  USB-C power reconnecting), so the shared rule in configuration.nix keeps
+  re-applying `balanced`. Armoury Crate's Turbo (Windows) never applies here.
