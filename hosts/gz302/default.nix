@@ -56,6 +56,7 @@ in
       "qwen3-coder-next"
       "qwen3.8-flash-next"
       "mistral-small-4"
+      "ling-3.2-air"
     ];
   };
 

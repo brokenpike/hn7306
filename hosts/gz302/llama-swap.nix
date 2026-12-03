@@ -151,6 +151,19 @@ in
           ];
           ttl = 1800;
         };
+
+        # On trial (2026-12-03), next to mistral-small-4. Q4_K_M is 75 GiB, so
+        # it runs alone. Needs llama.cpp b12600 or later. No sampling flags:
+        # the defaults from its GGUF apply until a recommendation is known.
+        "ling-3.2-air" = {
+          cmd = server vulkan [
+            "--model ${models}/ling-3.2-air/Ling-3.2-air-Q4_K_M/Ling-3.2-air-Q4_K_M-00001-of-00003.gguf"
+            "--mmproj ${models}/ling-3.2-air/mmproj-Ling-3.2-air-f16.gguf"
+            "--ctx-size ${toString config.local.llm.contextLength}"
+            "--parallel 1"
+          ];
+          ttl = 1800;
+        };
       };
 
       # Both stay loaded together, about 64 GiB with context.

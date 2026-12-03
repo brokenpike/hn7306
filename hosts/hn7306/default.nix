@@ -74,6 +74,7 @@
         "qwen3-coder-next"
         "qwen3.8-flash-next"
         "mistral-small-4"
+        "ling-3.2-air"
         "qwen3.6-35b"
         "qwen3-coder-30b"
       ];
