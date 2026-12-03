@@ -55,6 +55,7 @@ in
     extraModels = [
       "qwen3-coder-next"
       "qwen3.8-flash-next"
+      "mistral-small-4"
     ];
   };
 

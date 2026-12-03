@@ -133,6 +133,24 @@ in
           ];
           ttl = 1800;
         };
+
+        # On trial (2026-12-03): Mistral's 119B MoE (Apache 2.0, March 2026),
+        # one model for chat, coding (Devstral) and reasoning (Magistral), with
+        # vision. A different family to compare against Qwen; about 33 tokens/s
+        # reported on Strix Halo. UD-Q4_K_XL is 69 GiB, so it runs alone like
+        # qwen3.8-flash-next. Reasoning is per request (reasoning_effort "none"
+        # or "high"); the model card uses temperature 0.1 without it and 0.7
+        # with it, and clients that send their own temperature override this.
+        "mistral-small-4" = {
+          cmd = server vulkan [
+            "--model ${models}/mistral-small-4-119b/UD-Q4_K_XL/Mistral-Small-4-119B-2603-UD-Q4_K_XL-00001-of-00003.gguf"
+            "--mmproj ${models}/mistral-small-4-119b/mmproj-F16.gguf"
+            "--ctx-size ${toString config.local.llm.contextLength}"
+            "--parallel 1"
+            "--temp 0.1"
+          ];
+          ttl = 1800;
+        };
       };
 
       # Both stay loaded together, about 64 GiB with context.
